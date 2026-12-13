@@ -20,7 +20,7 @@ function Auth({ onAuth }) {
       const { data } = await axios.post(`${API}/${reg ? "register" : "login"}`, f);
       onAuth(data);
     } catch (e) {
-      setErr(e.response?.data?.error || "Server se connect nahi hua");
+      setErr(e.response ? (reg ? "Registration failed. Fill all fields or use a different email." : "Invalid email or password") : "Could not connect to server");
     }
   };
   return (
@@ -32,7 +32,7 @@ function Auth({ onAuth }) {
       <br />
       <button style={btn()} onClick={go}>{reg ? "Register" : "Login"}</button>
       <button style={btn("#6b7280")} onClick={() => { setReg(!reg); setErr(""); }}>
-        {reg ? "Login pe jao" : "Naya account"}
+        {reg ? "Back to Login" : "New Account"}
       </button>
       {err && <p style={{ color: "#ef4444" }}>{err}</p>}
       <p style={{ color: "#888", fontSize: 13 }}>Admin demo: admin@shop.com / admin123</p>
@@ -71,7 +71,7 @@ function Shop({ cart, setCart }) {
           </div>
         ))}
       </div>
-      {list.length === 0 && <p style={{ color: "#888" }}>Koi product nahi mila.</p>}
+      {list.length === 0 && <p style={{ color: "#888" }}>No products found.</p>}
     </div>
   );
 }
@@ -84,16 +84,16 @@ function Cart({ cart, setCart, user, setView }) {
     setCart(cart.map((c) => (c._id === id ? { ...c, qty: c.qty + d } : c)).filter((c) => c.qty > 0));
   const order = async () => {
     if (!user) return setView("login");
-    if (!addr) return setMsg("Delivery address likho");
+    if (!addr) return setMsg("Please enter a delivery address");
     try {
       await axios.post(`${API}/orders`, { items: cart.map((c) => ({ id: c._id, qty: c.qty })), address: addr });
       setCart([]);
       setView("orders");
     } catch (e) {
-      setMsg(e.response?.data?.error || "Order fail ho gaya");
+      setMsg("Order failed. Please try again.");
     }
   };
-  if (!cart.length) return <p>Cart khali hai.</p>;
+  if (!cart.length) return <p>Your cart is empty.</p>;
   return (
     <div style={box}>
       {cart.map((c) => (
@@ -105,7 +105,7 @@ function Cart({ cart, setCart, user, setView }) {
       ))}
       <h3>Total: ₹{total}</h3>
       <input style={{ ...inp, width: 260 }} placeholder="Delivery address" value={addr} onChange={(e) => setAddr(e.target.value)} />
-      <button style={btn("#10b981")} onClick={order}>{user ? "Place Order" : "Login karke Order karo"}</button>
+      <button style={btn("#10b981")} onClick={order}>{user ? "Place Order" : "Login to Place Order"}</button>
       {msg && <p style={{ color: "#ef4444" }}>{msg}</p>}
     </div>
   );
@@ -116,7 +116,7 @@ function Orders() {
   useEffect(() => {
     axios.get(`${API}/orders`).then((r) => setList(r.data)).catch(() => {});
   }, []);
-  if (!list.length) return <p>Abhi koi order nahi hai.</p>;
+  if (!list.length) return <p>You have no orders yet.</p>;
   return (
     <div>
       {list.map((o) => (
@@ -161,7 +161,7 @@ function Admin() {
           </div>
         ))}
       </div>
-      <h3>Naya product</h3>
+      <h3>Add New Product</h3>
       <input style={inp} placeholder="Name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
       <input style={{ ...inp, width: 80 }} placeholder="Price" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} />
       <select style={inp} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>
@@ -187,7 +187,7 @@ function Admin() {
           <div style={{ color: "#888", fontSize: 13 }}>{o.items.map((i) => `${i.name} x${i.qty}`).join(", ")} | {o.address}</div>
         </div>
       ))}
-      {orders.length === 0 && <p style={{ color: "#888" }}>Abhi koi order nahi.</p>}
+      {orders.length === 0 && <p style={{ color: "#888" }}>No orders yet.</p>}
     </div>
   );
 }
